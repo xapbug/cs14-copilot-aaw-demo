@@ -2480,7 +2480,7 @@ const AIDetector = (() => {
           runsEnd = inlineEnd(lineEnd, wraps, depth);
           runs = backtickRuns(pos, runsEnd);
         }
-        const run = runs.get(pos);
+        const run = runs?.get(pos);
         if (run && run.closeEnd !== -1) {
           pos = run.closeEnd;
           continue;

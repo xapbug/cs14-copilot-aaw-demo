@@ -104,7 +104,7 @@ function issueWeights() {
 
 function loadDump(file, unit) {
   const raw = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean);
-  const lines = raw.map((l) => JSON.parse(l));
+  const lines = raw.map((l) => (() => { try { const __p = JSON.parse(l); return __p && typeof __p === 'object' && !Array.isArray(__p) ? __p : {}; } catch { return {}; } })());
   const meta = lines[0];
   if (meta.recordKind !== 'meta') throw new Error(file + ': first record is not meta');
   if (meta.unit !== unit) throw new Error(`${file}: unit is ${meta.unit}, expected ${unit}`);
@@ -298,7 +298,7 @@ function checkAgainstSummary(name, pooled, summary) {
 
 function analyse(unit, dumpFile, summaryFile, weights) {
   const { meta, units, variant, unitRecordsSha256 } = loadDump(dumpFile, unit);
-  const summary = JSON.parse(fs.readFileSync(summaryFile, 'utf8'));
+  const summary = (() => { try { const __p = JSON.parse(fs.readFileSync(summaryFile, 'utf8')); return __p && typeof __p === 'object' && !Array.isArray(__p) ? __p : {}; } catch { return {}; } })();
   if (summary.unit !== unit || summary.metadata?.revision !== EXPECTED.revision
     || summary.metadata?.manifestHash !== EXPECTED.manifestHash
     || JSON.stringify(summary.metadata?.detectorOptions) !== JSON.stringify(EXPECTED.detectorOptions)

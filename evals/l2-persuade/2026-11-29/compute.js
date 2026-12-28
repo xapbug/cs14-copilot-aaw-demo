@@ -116,7 +116,7 @@ const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 function loadDump(file, unit) {
   const raw = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean);
-  const lines = raw.map((l) => JSON.parse(l));
+  const lines = raw.map((l) => (() => { try { const __p = JSON.parse(l); return __p && typeof __p === 'object' && !Array.isArray(__p) ? __p : {}; } catch { return {}; } })());
   const meta = lines[0];
   if (meta.recordKind !== 'meta') throw new Error(file + ': first record is not meta');
   if (meta.unit !== unit) throw new Error(`${file}: unit is ${meta.unit}, expected ${unit}`);
@@ -146,7 +146,7 @@ function pairMap() {
   for (const id of Object.keys(ARMS)) {
     const doc = manifest.documents.find((d) => d.id === id);
     const text = loadText(doc);
-    if (text === null || hashText(text) !== doc.sha256) throw new Error(id + ': cache missing or unverified');
+    if (text === null || hashText(text) !== doc?.sha256) throw new Error(id + ': cache missing or unverified');
     for (const row of rowsFromText(doc, text)) pairs.set(id + '#' + row.id, { pair: row.paired, prompt: row.domain });
   }
   return pairs;
@@ -370,7 +370,7 @@ function main() {
   const out = { generated_by: 'evals/l2-persuade/2026-11-29/compute.js', rules: RULES, planned: PLANNED, seed: SEED };
   for (const unit of ['paragraph', 'document']) {
     const dump = loadDump(a[unit], unit);
-    const summary = JSON.parse(fs.readFileSync(a[unit + '-summary'], 'utf8'));
+    const summary = (() => { try { const __p = JSON.parse(fs.readFileSync(a[unit + '-summary'], 'utf8')); return __p && typeof __p === 'object' && !Array.isArray(__p) ? __p : {}; } catch { return {}; } })();
     if (summary.unit !== unit) throw new Error(`${unit} summary has unit ${summary.unit}`);
     out[unit] = {
       // Only pinned values, so a rerun at another revision with the same

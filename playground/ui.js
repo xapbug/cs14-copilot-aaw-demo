@@ -110,9 +110,9 @@
       if (matchMedia('(max-width:870px)').matches) input.scrollIntoView({ block: 'center' });
     }
     const item = $('results').querySelector('.selected');
-    const list = item.closest('.scroll');
-    const y = item.getBoundingClientRect().top - list.getBoundingClientRect().top;
-    if (y < 0 || y + item.offsetHeight > list.clientHeight) list.scrollTop += y - 10;
+    const list = item?.closest('.scroll');
+    const y = item?.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    if (y < 0 || y + item?.offsetHeight > list.clientHeight) list.scrollTop += y - 10;
     $('state').textContent = [chosen.label, chosen.text, chosen.advice].join('. ');
   }
 
@@ -189,7 +189,7 @@
         filter = level;
         selected = 0;
         render();
-        $('filters').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+        $('filters').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
       };
       $('filters').append(button);
     }
@@ -231,7 +231,8 @@
     pressed($('compare'), dual);
     pressed($('single'), !dual);
     run();
-    document.querySelector('.scroll').scrollTop = 0;
+    const __el = document.querySelector('.scroll');
+    if (__el) __el.scrollTop = 0;
   }
 
   function loadExample() {
